@@ -68,7 +68,7 @@ export async function addCategory(data: {
 		if (isUniqueConstraintError(e)) {
 			return { success: false, error: "이미 같은 이름의 카테고리가 있습니다." };
 		}
-		return { success: false, error: sanitizeActionError(e, "카테고리 추가에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "카테고리 추가에 실패했습니다.", "addCategory") };
 	}
 }
 
@@ -89,7 +89,7 @@ export async function deleteCategory(
 		revalidateCategoryPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "카테고리 삭제에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "카테고리 삭제에 실패했습니다.", "deleteCategory") };
 	}
 }
 
@@ -141,6 +141,6 @@ export async function deleteUserAccount(
 
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "계정 삭제에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "계정 삭제에 실패했습니다.", "deleteUserAccount") };
 	}
 }

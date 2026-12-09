@@ -127,6 +127,6 @@ export async function exportUserData(): Promise<
 			},
 		};
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "내보내기에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "내보내기에 실패했습니다.", "exportUserData") };
 	}
 }

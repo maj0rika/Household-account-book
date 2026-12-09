@@ -141,7 +141,7 @@ export async function upsertBudget(data: {
 		revalidateBudgetPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "예산 저장에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "예산 저장에 실패했습니다.", "upsertBudget") };
 	}
 }
 
@@ -165,6 +165,6 @@ export async function deleteBudget(
 		revalidateBudgetPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "예산 삭제에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "예산 삭제에 실패했습니다.", "deleteBudget") };
 	}
 }

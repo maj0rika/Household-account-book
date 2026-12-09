@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { LedgerOwnershipError } from "@/server/lib/account-ledger";
 import {
@@ -129,5 +129,45 @@ describe("write-schemas", () => {
 		expect(
 			sanitizeActionError("non-error", "삭제에 실패했습니다."),
 		).toBe("삭제에 실패했습니다.");
+	});
+
+	it("예상 밖 오류는 액션명 태그와 원오류를 console.error로 남기고, 안전 허용 오류는 기록하지 않는다", () => {
+		const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		try {
+			expect(
+				sanitizeActionError(
+					new LedgerOwnershipError("계좌를 찾을 수 없거나 권한이 없습니다."),
+					"fallback",
+					"updateAccount",
+				),
+			).toBe("계좌를 찾을 수 없거나 권한이 없습니다.");
+			expect(
+				sanitizeActionError(new Error("인증이 필요합니다."), "fallback", "createAccount"),
+			).toBe("인증이 필요합니다.");
+			expect(consoleErrorSpy).not.toHaveBeenCalled();
+
+			const unexpectedError = new Error('insert into "categories" violates foreign key constraint');
+			expect(
+				sanitizeActionError(unexpectedError, "저장에 실패했습니다.", "createAccount"),
+			).toBe("저장에 실패했습니다.");
+			expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+			expect(consoleErrorSpy).toHaveBeenNthCalledWith(
+				1,
+				"[ServerAction:createAccount]",
+				unexpectedError,
+			);
+
+			expect(
+				sanitizeActionError("non-error", "삭제에 실패했습니다."),
+			).toBe("삭제에 실패했습니다.");
+			expect(consoleErrorSpy).toHaveBeenCalledTimes(2);
+			expect(consoleErrorSpy).toHaveBeenNthCalledWith(
+				2,
+				"[ServerAction]",
+				"non-error",
+			);
+		} finally {
+			consoleErrorSpy.mockRestore();
+		}
 	});
 });

@@ -133,11 +133,16 @@ const SAFE_ACTION_ERROR_MESSAGES = new Set([
 	"이체 출금 계좌와 입금 계좌가 같습니다.",
 ]);
 
-export function sanitizeActionError(error: unknown, fallbackMessage: string): string {
+export function sanitizeActionError(
+	error: unknown,
+	fallbackMessage: string,
+	actionName?: string,
+): string {
 	if (error instanceof Error) {
 		if (SAFE_ACTION_ERROR_NAMES.has(error.name) || SAFE_ACTION_ERROR_MESSAGES.has(error.message)) {
 			return error.message;
 		}
 	}
+	console.error(actionName ? `[ServerAction:${actionName}]` : "[ServerAction]", error);
 	return fallbackMessage;
 }

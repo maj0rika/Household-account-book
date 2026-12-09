@@ -69,7 +69,7 @@ export async function createRecurringTransaction(data: {
 		revalidateRecurringPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "저장에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "저장에 실패했습니다.", "createRecurringTransaction") };
 	}
 }
 
@@ -90,7 +90,7 @@ export async function deleteRecurringTransaction(
 		revalidateRecurringPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "삭제에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "삭제에 실패했습니다.", "deleteRecurringTransaction") };
 	}
 }
 
@@ -176,7 +176,7 @@ export async function applyRecurringTransactions(
 		revalidateRecurringPages(userId);
 		return { success: true, count: values.length, alreadyApplied };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "적용에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "적용에 실패했습니다.", "applyRecurringTransactions") };
 	}
 }
 

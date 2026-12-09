@@ -129,7 +129,7 @@ export async function createAccount(data: {
 		revalidateAccountPages(userId);
 		return { success: true, id: row.id };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "계정 생성에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "계정 생성에 실패했습니다.", "createAccount") };
 	}
 }
 
@@ -177,7 +177,7 @@ export async function updateAccount(
 		revalidateAccountPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "계정 수정에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "계정 수정에 실패했습니다.", "updateAccount") };
 	}
 }
 
@@ -238,7 +238,7 @@ export async function upsertParsedAccountsBatch(
 	} catch (e) {
 		return {
 			success: false,
-			error: sanitizeActionError(e, "자산/부채 저장에 실패했습니다."),
+			error: sanitizeActionError(e, "자산/부채 저장에 실패했습니다.", "upsertParsedAccountsBatch"),
 		};
 	}
 }
@@ -267,6 +267,6 @@ export async function deleteAccount(
 		revalidateAccountPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "계정 삭제에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "계정 삭제에 실패했습니다.", "deleteAccount") };
 	}
 }

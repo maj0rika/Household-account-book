@@ -291,7 +291,7 @@ export async function createTransactions(
 		revalidateTransactionPages(userId);
 		return { success: true, count: savedCount };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "저장에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "저장에 실패했습니다.", "createTransactions") };
 	}
 }
 
@@ -503,7 +503,7 @@ export async function deleteTransaction(
 		revalidateTransactionPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "삭제에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "삭제에 실패했습니다.", "deleteTransaction") };
 	}
 }
 
@@ -595,7 +595,7 @@ export async function updateTransaction(
 		revalidateTransactionPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "수정에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "수정에 실패했습니다.", "updateTransaction") };
 	}
 }
 
@@ -670,7 +670,7 @@ export async function createSingleTransaction(data: {
 		revalidateTransactionPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "저장에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "저장에 실패했습니다.", "createSingleTransaction") };
 	}
 }
 
@@ -713,7 +713,7 @@ export async function createTransfer(data: {
 		revalidateTransactionPages(userId);
 		return { success: true };
 	} catch (e) {
-		return { success: false, error: sanitizeActionError(e, "이체에 실패했습니다.") };
+		return { success: false, error: sanitizeActionError(e, "이체에 실패했습니다.", "createTransfer") };
 	}
 }
 
