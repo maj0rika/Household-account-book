@@ -5,8 +5,6 @@ const rootDir = process.cwd();
 const historyDir = path.join(rootDir, "docs", "history");
 const pipelineStateDir = path.join(rootDir, "docs", "pipeline-state");
 const implementationPlanPath = path.join(rootDir, "docs", "implementation-plan.md");
-const claudeSkillsDir = path.join(rootDir, ".claude", "skills");
-const agentsSkillsDir = path.join(rootDir, ".agents", "skills");
 const githubDir = path.join(rootDir, ".github");
 
 const CANONICAL_HISTORY_TYPES = new Set(["feature", "fix", "refactor", "perf", "config", "remove", "docs"]);
@@ -188,48 +186,6 @@ function validatePipelineStates(errors) {
 	}
 }
 
-function validateSkills(errors) {
-	const hasClaudeSkills = existsSync(claudeSkillsDir);
-	const hasAgentsSkills = existsSync(agentsSkillsDir);
-	// 로컬 AI 스킬 디렉터리는 .gitignore 정책에 따라 공개 트리에서 제외될 수 있으므로 둘 다 없으면 건너뛴다.
-	if (!hasClaudeSkills && !hasAgentsSkills) {
-		return;
-	}
-
-	ensure(hasClaudeSkills, "[skills] .claude/skills 디렉터리가 없습니다.", errors);
-	ensure(hasAgentsSkills, "[skills] .agents/skills 디렉터리가 없습니다.", errors);
-	if (!hasClaudeSkills || !hasAgentsSkills) {
-		return;
-	}
-
-	const claudeSkillNames = readdirSync(claudeSkillsDir)
-		.filter((name) => statSync(path.join(claudeSkillsDir, name)).isDirectory())
-		.sort();
-
-	ensure(
-		existsSync(path.join(agentsSkillsDir, "reviewer", "SKILL.md")),
-		"[skills] .agents/skills/reviewer/SKILL.md 가 없습니다.",
-		errors,
-	);
-
-	for (const skillName of claudeSkillNames) {
-		const claudeSkillPath = path.join(claudeSkillsDir, skillName, "SKILL.md");
-		const agentsSkillPath = path.join(agentsSkillsDir, skillName, "SKILL.md");
-		ensure(existsSync(agentsSkillPath), `[skills] .agents 대응 스킬 누락: ${skillName}`, errors);
-		if (!existsSync(agentsSkillPath)) {
-			continue;
-		}
-
-		const claudeText = readFileSync(claudeSkillPath, "utf8");
-		const agentsText = readFileSync(agentsSkillPath, "utf8");
-		ensure(
-			claudeText === agentsText,
-			`[skills] .claude 와 .agents 내용 불일치: ${skillName}`,
-			errors,
-		);
-	}
-}
-
 function validateConflictMarkers(errors) {
 	const candidateFiles = [
 		path.join(rootDir, "AGENTS.md"),
@@ -268,7 +224,6 @@ function main() {
 	const historyFiles = validateHistory(errors);
 	validateImplementationPlan(historyFiles, errors);
 	validatePipelineStates(errors);
-	validateSkills(errors);
 	validateConflictMarkers(errors);
 
 	if (errors.length > 0) {

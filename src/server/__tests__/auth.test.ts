@@ -132,9 +132,60 @@ describe("better-auth 1.7.x server auth configuration & guards", () => {
 		expect(getIP(ipv6Req, options)).toBe("2001:0db8:85a3:0000:0000:0000:0000:0000");
 	});
 
-	it("ignores x-forwarded-host when resolving baseURL and trustedOrigins", async () => {
+	it("ignores x-forwarded-host using static baseURL and trustedOrigins (runtime Origin check is disabled in NODE_ENV=test)", async () => {
 		const ctx = await authModule.auth.$context;
+		expect(ctx.baseURL).toBe("https://household.example.com/api/auth");
+
+		// Runtime protection against host/origin spoofing relies on static baseURL and trustedOrigins in src/server/auth.ts.
+		// Limitation: Better Auth sets skipOriginCheck=true when NODE_ENV=test (create-context.mjs),
+		// so auth.handler requests here do not verify production runtime Origin/CSRF enforcement.
+		const spoofedForwardedHeaders = {
+			"x-forwarded-host": "evil.example.com",
+			"x-forwarded-proto": "http",
+			"x-forwarded-for": "203.0.113.15",
+		};
+
+		const callbackRes = await authModule.auth.handler(
+			new Request("https://household.example.com/api/auth/callback/google", {
+				method: "POST",
+				headers: {
+					...spoofedForwardedHeaders,
+					"content-type": "application/json",
+				},
+				body: JSON.stringify({ error: "access_denied" }),
+			}),
+		);
+		expect(callbackRes.status).toBe(302);
+		const callbackLocation = callbackRes.headers.get("location");
+		expect(callbackLocation).toBe("https://household.example.com/api/auth/callback/google?error=access_denied");
+		expect(callbackLocation).not.toContain("evil.example.com");
+		expect(callbackRes.headers.get("set-cookie") ?? "").not.toContain("evil.example.com");
+		expect(await callbackRes.text()).not.toContain("evil.example.com");
+
+		const signUpRes = await authModule.auth.handler(
+			new Request("https://household.example.com/api/auth/sign-up/email", {
+				method: "POST",
+				headers: {
+					...spoofedForwardedHeaders,
+					"content-type": "application/json",
+				},
+				body: JSON.stringify({
+					email: "forwarded-host@example.com",
+					password: "Password123!",
+					name: "Forwarded Host User",
+				}),
+			}),
+		);
+		expect(signUpRes.status).toBe(200);
+		const signUpCookie = signUpRes.headers.get("set-cookie");
+		expect(signUpCookie).toContain("better-auth.session_token=");
+		expect(signUpCookie).not.toContain("evil.example.com");
+		expect(signUpRes.headers.get("location") ?? "").not.toContain("evil.example.com");
+		expect(await signUpRes.text()).not.toContain("evil.example.com");
+
+		expect(ctx.baseURL).toBe("https://household.example.com/api/auth");
 		expect(ctx.isTrustedOrigin("https://evil.example.com")).toBe(false);
+		expect(ctx.isTrustedOrigin("http://evil.example.com")).toBe(false);
 		expect(ctx.isTrustedOrigin("https://household.example.com")).toBe(true);
 	});
 
